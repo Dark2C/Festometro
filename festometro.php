@@ -129,6 +129,10 @@ if (array_key_exists('password', $init_params) && (!array_key_exists('logged', $
                       ?>;
   </script>
   <style>
+    .content {
+      flex: 1;
+    }
+    
     td {
       cursor: pointer;
     }
@@ -276,6 +280,10 @@ if (array_key_exists('password', $init_params) && (!array_key_exists('logged', $
       let date = `${document.getElementById("anno").value}-${(parseInt(document.getElementById("mese").value) + 1).toString().padStart(2, '0')}-${td.innerText.padStart(2, '0')}`;
       document.getElementById("selectedDate").innerText = date;
       document.getElementById("selectedDateHidden").value = date;
+      const currentValue = conditions.feste.filter(f=>f.date==date)[0];
+      document.getElementById('rolFerie').value = currentValue?.type ?? "rol";
+      document.getElementById('hours').value = currentValue?.hours ?? 8;
+      document.getElementById('notes').value = currentValue?.notes ?? "";
       new bootstrap.Modal(document.getElementById('setRolFerieModal')).show();
     }
 
