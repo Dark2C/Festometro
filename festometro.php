@@ -94,6 +94,7 @@ if (array_key_exists('password', $init_params) && (!array_key_exists('logged', $
                       if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         $json = file_get_contents('php://input');
                         $conditions = json_decode($json, true);
+                        $conditions = isset($conditions) ? $conditions : [];
 
                         // mi assicuro che la struttura delle condizioni sia corretta
                         $err = count($conditions) != 6
