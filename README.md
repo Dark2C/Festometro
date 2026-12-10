@@ -1,31 +1,44 @@
 # Festometro
 
-**Festometro** è una semplice web app realizzata in PHP per tenere traccia delle ferie, dei permessi (ROL) e delle festività in modo facile e veloce.
+Calendario personale per ferie, permessi e festività in un unico file PHP. L'interfaccia riprende la grafica originale: navbar blu, selettori Mese/Anno, badge dei saldi, calendario a celle colorate e footer scuro. Non sono necessarie librerie esterne o database.
 
-![Screenshot dell'applicazione](screenshot.png)
+![Calendario con dati dimostrativi](screenshot.png)
 
-## Caratteristiche principali
+## Installazione e aggiornamento
 
-- **Semplicità d'uso**: Un'unica pagina PHP che può essere caricata su qualsiasi spazio web che supporti PHP. Non è necessario configurare un database, tutto viene gestito tramite il file stesso, che può quindi essere facilmente trasferito o condiviso.
-- **Gestione ferie e permessi**: Puoi aggiungere, modificare o rimuovere i giorni di ferie, permessi e festività in modo rapido, visualizzando le ore residue e quelle utilizzate.
-- **Login opzionale**: Per una maggiore sicurezza, puoi attivare un sistema di login tramite password (gestito tramite hash bcrypt), che ti permette di proteggere l'accesso all'applicazione.
-- **Interfaccia chiara**: L'applicazione offre un'interfaccia user-friendly per visualizzare il calendario del mese, selezionare le date e gestire le tue ferie o permessi.
+PHP 8.2 o successivo consigliato; sessioni attive e permessi di scrittura per il processo PHP sul file e sulla cartella (il salvataggio sostituisce atomicamente il file). Per uso su Internet, usa HTTPS e configura l'eventuale password bcrypt in `$init_params`. L'app è personale: evita modifiche contemporanee da più schede o dispositivi.
 
-## Come funziona
+**Non sovrascrivere il file in uso senza un backup: contiene le tue registrazioni.**
 
-1. **Caricamento del file**: Per utilizzare Festometro, basta caricare il file `.php` su uno spazio web che supporti PHP. Non è necessario alcun database esterno.
-   
-2. **Personalizzazione della password**: Se desideri attivare la protezione con password, basta inserire un hash bcrypt della tua password nel file. Puoi generare un hash bcrypt facilmente utilizzando strumenti online, come [bcrypt-generator.com](https://bcrypt-generator.com/). Una volta generato l'hash, copialo e incollalo nel file PHP al posto del commento dove è indicato.
+- Se hai già la versione con esportazione, usa Esporta tutto nella modale di esportazione per un backup completo, installa il nuovo file, riporta l'eventuale password e importa il JSON. Se i conteggi differiscono, scegli **Usa i riferimenti dell'import** per ripristinare quelli del backup. Se coincidono, l'unione è automatica (salvo conflitti per data). I backup con il vecchio schema a sei campi sono convertiti automaticamente.
+- Dalla versione originale, conserva una copia del file, riporta la configurazione `$init_params` (compresa l'eventuale password) e copia il blocco `$values = ...;` compreso tra `//REPLACE FROM HERE` e `//REPLACE TO HERE` nel blocco corrispondente della nuova versione. Mantieni i marcatori. In alternativa, dalla console del browser copia `JSON.stringify(conditions, null, 2)` in un file JSON e importalo nel nuovo Festometro, scegliendo i riferimenti dell'import se il confronto dei saldi rileva differenze. In Chromium puoi usare `copy(JSON.stringify(conditions, null, 2))` per copiare negli appunti.
 
-3. **Tracciamento ferie e permessi**: Una volta configurato, puoi iniziare a gestire le tue ferie e permessi. L'app ti permetterà di tenere traccia del saldo delle ore ROL e ferie, nonché di registrare le festività, utilizzando un semplice calendario interattivo.
+## Tipologie di permesso
 
-## Struttura del file
+Apri **Strumenti → Tipologie di permesso**. ROL (verde), Ferie (rosa) e Festività (rosso) sono le tipologie iniziali. Nome e colore sono modificabili per tutte e tre. Festività rimane obbligatoria e senza saldo. Le altre tipologie possono essere eliminate solo se non hanno registrazioni associate; la cancellazione comporta la perdita del loro saldo e richiede conferma.
 
-L'app è progettata per essere il più semplice possibile. Non ci sono dipendenze esterne e non è necessario configurare un database. Tutto ciò che devi fare è caricare il file su un server PHP compatibile e iniziare a utilizzarlo.
+Usa **+ Aggiungi tipologia** per creare una nuova categoria. Seleziona un colore e scegli se gestire saldo iniziale e maturazione mensile. Il saldo iniziale si riferisce alla data di partenza mostrata nella modale, non al mese che stai visualizzando. Modificare maturazione o saldo ricalcola retroattivamente i saldi dalla data di partenza. Per un monte ore fisso, imposta la maturazione a zero. Disattivare la gestione del saldo azzera saldo e maturazione al salvataggio; conserva le giornate. Per i mesi precedenti al riferimento, i saldi vengono ricavati a ritroso con la stessa maturazione. Le categorie senza saldo appaiono nel calendario e nella legenda, ma non tra i saldi e le ore usate. La rinomina e il cambio colore mantengono le registrazioni perché ogni categoria ha un identificativo stabile.
 
-## Come aggiungere ferie e permessi
+![Modale di gestione delle tipologie](tipologie.png)
 
-1. Accedi all'app (se il login è attivo).
-2. Seleziona un giorno dal calendario.
-3. Inserisci le informazioni relative a ferie, permessi (ROL) o festività.
-4. Le modifiche verranno salvate automaticamente nel file e il calendario verrà aggiornato di conseguenza.
+## Calendario e strumenti
+
+- Con il focus sul mese, Freccia giù da dicembre passa a gennaio dell'anno seguente; Freccia su da gennaio passa a dicembre dell'anno precedente. Funziona anche nelle modali di consolidamento ed esportazione.
+- Seleziona una giornata per impostare tipologia, ore e note. Rimane il modello originale con una registrazione per giorno. Il saldo rappresenta l'apertura del mese, mentre le ore usate sono quelle del mese selezionato.
+- **Consolida calendario:** scegli un nuovo mese successivo alla data di riferimento. Vengono ricalcolati i saldi di tutte le tipologie con saldo, includendo maturazioni e utilizzi anteriori al nuovo mese. Le registrazioni anteriori vengono eliminate, le altre restano. I mesi precedenti restano modificabili: inserire una giornata anteriore estende il riferimento a ritroso, preservando il saldo precedente prima di applicare il nuovo consumo. Esporta un backup prima di procedere.
+- **Esporta in JSON:** scegli il mese/anno di inizio e fine (inclusi), oppure premi **Esporta tutto** per un backup completo. Il periodo proposto va dalla data di riferimento fino almeno al mese corrente e all'ultima registrazione. L'esportazione parziale include tutte le tipologie e i saldi di apertura ricalcolati al primo mese scelto, ma solo le registrazioni dell'intervallo. Il mese iniziale può precedere la data di riferimento: il saldo di apertura viene ricavato a ritroso. Il JSON parziale include anche `periodoEsportazione` (`dal` e `al`, mesi inclusi), così l'import può integrare l'evoluzione con le registrazioni locali fuori intervallo. Il formato del backup completo resta invariato; i nuovi file parziali vanno importati con questa versione o una successiva. Non modifica il calendario; la password non è inclusa. Un JSON parziale può essere reimportato senza eliminare le registrazioni fuori intervallo; non impone un limite alla navigazione futura. Per includere tutte le registrazioni usa Esporta tutto.
+
+  ![Modale di esportazione](export.png)
+- **Importa da JSON:** accetta i backup completi, i file parziali e il formato legacy a sei campi. Verifica le date, le tipologie, i valori numerici e le date duplicate. Confronta per ogni tipologia comune il saldo effettivo alla data odierna: saldo iniziale più maturazioni mensili fino all'apertura del mese, meno i consumi fino a oggi (le giornate future non entrano nel confronto). Una differenza di almeno 0,005 ore, di maturazione mensile o di gestione del saldo richiede una scelta. Per i file parziali con periodo dichiarato, il confronto usa le registrazioni locali fuori intervallo, se disponibili; i vecchi JSON parziali non dichiarano il periodo e vengono confrontati sulla base delle sole informazioni contenute nel file. Non è possibile ricostruire consumi mancanti che non compaiono né nel file né nel calendario locale.
+  - Se i conteggi coincidono e non ci sono conflitti sulle date, l'unione viene salvata direttamente, senza conferma.
+  - Se differiscono, scegli **Usa i riferimenti dell'import** (saldi iniziali e maturazioni del file, evoluti con il calendario unito) oppure **Adatta i conteggi a ritroso** (saldi effettivi odierni e maturazioni locali invariati, saldi iniziali ricavati dal calendario unito). Le tipologie presenti solo in locale mantengono il proprio saldo attuale; le nuove tipologie assumono le impostazioni del file. Il riferimento viene anticipato quando necessario per includere tutte le registrazioni.
+  - Le date mancanti vengono aggiunte, le date duplicate con tipologia e ore identiche non vengono replicate (si conservano le note locali non vuote). Se una data ha tipologia od ore diverse, si deve scegliere la versione da mantenere anche quando i saldi complessivi coincidono. Annullando una scelta non viene salvata alcuna modifica. La password resta invariata.
+  - Tutte le registrazioni diventano parte del calendario e sono modificabili. I vecchi storici vengono riallineati al primo mese registrato senza addebitare due volte i consumi già consolidati.
+
+  ![Modale di importazione con conflitto](import.png)
+
+## Verifiche
+
+Questa revisione è stata verificata con `php -l`, test numerici JavaScript e Chromium: confronto alla data odierna, esclusione dei consumi futuri, saldo a ritroso, unione automatica, scelta tra riferimenti importati e saldi locali, conflitti per data, reimportazione senza duplicati, modifica delle giornate passate, migrazione dello storico e download di JSON completi/parziali. I salvataggi e la rilettura sono stati verificati su una copia con server PHP locale: a causa delle restrizioni di navigazione del browser di prova, HTML e richieste di salvataggio sono stati inoltrati al server locale dal test. L'hosting di destinazione non è stato verificato. Gli screenshot mostrano esclusivamente dati di esempio; il file PHP distribuito conserva i valori iniziali di default.
+
+Progetto originale di [Ciro Ciampaglia](https://cirociampaglia.it).
